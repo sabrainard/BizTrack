@@ -1,0 +1,351 @@
+import sqlite3
+from pathlib import Path
+from contextlib import closing
+
+DB_PATH = Path(__file__).resolve().parent / "biztrack.db"
+
+# Enable connection and foreign key helper
+def get_db_connection():
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA foreign_keys = ON")
+    conn.row_factory = sqlite3.Row
+    return conn
+
+# Create tables
+def create_tables():
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS customers (
+                customer_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                company TEXT NULL,
+                first_name TEXT NOT NULL ,
+                last_name TEXT NOT NULL ,
+                street_address TEXT,
+                street_address_line_two TEXT,
+                city TEXT,
+                state TEXT,
+                zip_code TEXT,
+                phone  TEXT NOT NULL,
+                email TEXT NOT NULL
+            );
+        """)
+
+            cur.execute("""
+            CREATE TABLE IF NOT EXISTS orders (
+                order_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+                customer_id INTEGER NOT NULL,
+                order_date TEXT,
+                order_status TEXT,
+                product_name TEXT,
+                materials_fee REAL,
+                labor_fee REAL,
+                delivery_fee REAL,
+                total REAL,
+                amount_paid REAL,
+                payment_method TEXT,
+                
+                FOREIGN KEY (customer_id)
+                    REFERENCES customers(customer_id)
+            );
+        """)
+            conn.commit()
+
+# Create customer record
+def add_customer(customer):
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+                INSERT INTO customers (
+                    company,
+                    first_name,
+                    last_name,
+                    street_address,
+                    street_address_line_two,
+                    city,
+                    state,
+                    zip_code,
+                    phone,
+                    email
+                 )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                customer.company,
+                customer.first_name,
+                customer.last_name,
+                customer.street_address,
+                customer.street_address_line_two,
+                customer.city,
+                customer.state,
+                customer.zip_code,
+                customer.phone,
+                customer.email
+            ))
+
+            customer_id = cur.lastrowid
+
+        return customer_id
+
+# Read customer record
+def get_customer(customer_id):
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+            SELECT * FROM customers
+            WHERE customer_id = ?
+            """, (customer_id,))
+            customer = cur.fetchone()
+            return customer
+
+# Update customer record
+def update_customer(customer_id, customer):
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+                UPDATE customers 
+                SET company = ?, 
+                    first_name = ?, 
+                    last_name = ?, 
+                    street_address = ?, 
+                    street_address_line_two = ?, 
+                        city = ?, 
+                    state = ?, 
+                    zip_code = ?, 
+                    phone = ?, 
+                    email = ?
+                WHERE customer_id = ?
+            """, (
+                customer.company,
+                customer.first_name,
+                customer.last_name,
+                customer.street_address,
+                customer.street_address_line_two,
+                customer.city,
+                customer.state,
+                customer.zip_code,
+                customer.phone,
+                customer.email,
+                customer_id
+            ))
+        
+            return cur.rowcount
+    
+# Delete customer record
+def delete_customer(customer_id):
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+                DELETE FROM customers
+                WHERE customer_id = ?
+            """, (customer_id,))
+
+# Search customer records
+def search_customer(company=None, first_name=None, last_name=None, phone=None, email=None):
+    conditions = []
+    parameters = []
+
+    if company:
+        conditions.append("company LIKE ?")
+        parameters.append(f"{company}%")
+
+    if first_name:
+        conditions.append("first_name LIKE ?")
+        parameters.append(f"{first_name}%")
+
+    if last_name:
+        conditions.append("last_name LIKE ?")
+        parameters.append(f"{last_name}%")
+
+    if phone:
+        conditions.append("phone LIKE ?")
+        parameters.append(f"{phone}%")
+
+    if email:
+        conditions.append("email LIKE ?")
+        parameters.append(f"{email}%")
+
+    query_conditions = " AND ".join(conditions)
+
+    if not conditions:
+        return []
+
+    query = f"""
+        SELECT * FROM customers
+        WHERE {query_conditions}
+    """
+
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute(query, parameters)
+
+            return cur.fetchall()
+            
+
+# Create order
+def add_order(order):
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+                INSERT INTO orders (
+                    customer_id,
+                    order_date,
+                    order_status,
+                    product_name,
+                    materials_fee,
+                    labor_fee,
+                    delivery_fee,
+                    total,
+                    amount_paid,
+                    payment_method
+                 )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                order.customer_id,
+                order.order_date,
+                order.order_status,
+                order.product_name,
+                order.materials_fee,
+                order.labor_fee,
+                order.delivery_fee,
+                order.total,
+                order.amount_paid,
+                order.payment_method
+            ))
+
+            order_id = cur.lastrowid
+
+        return order_id
+
+# Get Order
+def get_order(order_id):
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+                SELECT 
+                    orders.order_id,
+                    orders.order_date,
+                    orders.order_status,
+                    orders.product_name,
+                    orders.materials_fee,
+                    orders.labor_fee,
+                    orders.delivery_fee,
+                    orders.total,
+                    orders.amount_paid,
+                    orders.payment_method,
+                    customers.customer_id,
+                    customers.first_name,
+                    customers.last_name,
+                    customers.phone,
+                    customers.email
+
+                FROM orders
+
+                INNER JOIN customers
+                    ON orders.customer_id = customers.customer_id
+                
+                WHERE orders.order_id = ?
+            """, (order_id,))
+
+            return cur.fetchone()
+
+# Update order record
+def update_order(order_id, order):
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+                UPDATE orders  
+                SET order_date = ?, 
+                    order_status= ?, 
+                    product_name= ?,
+                    materials_fee = ?, 
+                    labor_fee = ?, 
+                    delivery_fee = ?, 
+                    total = ?, 
+                    amount_paid = ?, 
+                    payment_method = ? 
+                    
+                WHERE order_id = ?
+            """, (
+                order.order_date,
+                order.order_status,
+                order.product_name,
+                order.materials_fee,
+                order.labor_fee,
+                order.delivery_fee,
+                order.total,
+                order.amount_paid,
+                order.payment_method,
+                order_id
+            ))
+
+# Delete order record
+def delete_order(order_id):
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute("""
+                DELETE FROM orders 
+                WHERE order_id = ?
+            """, (order_id,))
+
+# Search orders
+def search_order(first_name=None, last_name=None, phone=None, email=None):
+    conditions = []
+    parameters = []
+
+    if first_name:
+        conditions.append("customers.first_name LIKE ?")
+        parameters.append(f"{first_name}%")
+
+    if last_name:
+        conditions.append("customers.last_name LIKE ?")
+        parameters.append(f"{last_name}%")
+
+    if phone:
+        conditions.append("customers.phone LIKE ?")
+        parameters.append(f"{phone}%")
+
+    if email:
+        conditions.append("customers.email LIKE ?")
+        parameters.append(f"{email}%")
+
+    query_conditions = " AND ".join(conditions)
+
+    if not conditions:
+        return []
+
+    query = f"""
+        SELECT 
+            orders.*,
+            customers.first_name,
+            customers.last_name,
+            customers.phone,
+            customers.email
+
+        FROM orders
+        
+            INNER JOIN customers
+                ON orders.customer_id = customers.customer_id
+
+        WHERE {query_conditions}
+    """
+
+    with closing(get_db_connection()) as conn:
+        with conn:
+            cur = conn.cursor()
+            cur.execute(query, parameters)
+
+            return cur.fetchall()
+
+create_tables()
+            
