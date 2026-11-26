@@ -95,10 +95,7 @@ def search_customers():
         )
     
     if not customer:
-    
-        return jsonify({
-            "message": "Customer not found",
-        }), 404
+        return jsonify([]), 200
     
     return jsonify([dict(row) for row in customer]), 200
 
@@ -177,21 +174,42 @@ def update_orders(order_id):
         payment_method=data.get("payment_method")
         )
 
-    order = db.search_orders()
-
     updated = db.update_order(order_id, order)
     
     if not updated:
-            return jsonify({
-                    "message": "Order not found",
-            }), 404
+        return jsonify({
+                "message": "Order not found",
+        }), 404
 
     return jsonify({"message": "Order updated successfully."}), 200
+
+# Delete order route
+@app.route("/orders/<int:order_id>", methods=["DELETE"])
+def delete_orders(order_id):
+
+    deleted = db.delete_order(order_id)
+    
+    if deleted == 0:
+           return jsonify({"message": "Order not found."}), 404
+   
+    return jsonify({"message": "Order deleted successfully."}), 200
+
+# Search customers route
+@app.route("/orders", methods=["GET"])
+def search_orders():
+
+    order = db.search_order(
+        first_name=request.args.get("first_name"), 
+        last_name=request.args.get("last_name"),
+        phone=request.args.get("phone"),
+        email=request.args.get("email")
+        )
+    
+    if not order:
+        return jsonify([]), 200
+    
+    return jsonify([dict(row) for row in order]), 200
     
     
-
-
-
-
 if __name__ == "__main__":
     app.run(debug=True)

@@ -287,7 +287,8 @@ def update_order(order_id, order):
                 order.payment_method,
                 order_id
             ))
-
+            return cur.rowcount
+        
 # Delete order record
 def delete_order(order_id):
     with closing(get_db_connection()) as conn:
