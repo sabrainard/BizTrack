@@ -7,7 +7,8 @@ app = Flask(__name__)
 
 # Create customer route
 @app.route("/customers", methods=["POST"])
-def create_customer():
+
+def create_customers():
 
     data = request.get_json()
 
@@ -83,17 +84,13 @@ def delete_customers(customer_id):
     return jsonify({"message": "Customer deleted successfully."}), 200
 
 # Search customers route
-@app.route("/customers", methods=["GET"])
+@app.route("/customers/search", methods=["GET"])
 def search_customers():
 
-    customer = db.search_customer(
-        company=request.args.get("company"), 
-        first_name=request.args.get("first_name"),
-        last_name=request.args.get("last_name"),
-        phone=request.args.get("phone"),
-        email=request.args.get("email")
-        )
-    
+    query = request.args.get("query")
+
+    customer = db.search_customer(query=query)
+   
     if not customer:
         return jsonify([]), 200
     
@@ -195,7 +192,8 @@ def delete_orders(order_id):
     return jsonify({"message": "Order deleted successfully."}), 200
 
 # Search customers route
-@app.route("/orders", methods=["GET"])
+
+@app.route("/orders/search", methods=["GET"])
 def search_orders():
 
     order = db.search_order(
@@ -210,6 +208,8 @@ def search_orders():
     
     return jsonify([dict(row) for row in order]), 200
     
-    
+print(app.url_map)
+
+
 if __name__ == "__main__":
     app.run(debug=True)

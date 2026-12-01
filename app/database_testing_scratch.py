@@ -31,7 +31,7 @@ if __name__ == "__main__":
     #conn.commit(
     cur.execute("""
     SELECT *
-    FROM orders;
+    FROM customers;
     """)
     #conn.commit()
 

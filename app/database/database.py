@@ -16,7 +16,8 @@ def create_tables():
     with closing(get_db_connection()) as conn:
         with conn:
             cur = conn.cursor()
-            
+
+            # Creates customers table
             cur.execute("""
             CREATE TABLE IF NOT EXISTS customers (
                 customer_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -33,6 +34,7 @@ def create_tables():
             );
         """)
 
+            # Creates orders table
             cur.execute("""
             CREATE TABLE IF NOT EXISTS orders (
                 order_id INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
@@ -146,44 +148,24 @@ def delete_customer(customer_id):
             """, (customer_id,))
 
 # Search customer records
-def search_customer(company=None, first_name=None, last_name=None, phone=None, email=None):
-    conditions = []
-    parameters = []
+def search_customer(query):
+    
+    search_value = f"%{query}%"
+    parameters = [search_value] * 5
 
-    if company:
-        conditions.append("company LIKE ?")
-        parameters.append(f"{company}%")
-
-    if first_name:
-        conditions.append("first_name LIKE ?")
-        parameters.append(f"{first_name}%")
-
-    if last_name:
-        conditions.append("last_name LIKE ?")
-        parameters.append(f"{last_name}%")
-
-    if phone:
-        conditions.append("phone LIKE ?")
-        parameters.append(f"{phone}%")
-
-    if email:
-        conditions.append("email LIKE ?")
-        parameters.append(f"{email}%")
-
-    query_conditions = " AND ".join(conditions)
-
-    if not conditions:
-        return []
-
-    query = f"""
-        SELECT * FROM customers
-        WHERE {query_conditions}
+    sql_query = """
+    SELECT * FROM customers
+    WHERE company LIKE ?
+    OR first_name LIKE ?
+    OR last_name LIKE ?
+    OR phone LIKE ?
+    OR email LIKE ?
     """
 
     with closing(get_db_connection()) as conn:
         with conn:
             cur = conn.cursor()
-            cur.execute(query, parameters)
+            cur.execute(sql_query, parameters)
 
             return cur.fetchall()
             
@@ -299,7 +281,7 @@ def delete_order(order_id):
                 WHERE order_id = ?
             """, (order_id,))
 
-# Search orders
+# Search order records
 def search_order(first_name=None, last_name=None, phone=None, email=None):
     conditions = []
     parameters = []
