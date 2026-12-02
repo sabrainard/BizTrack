@@ -46,6 +46,14 @@ def get_customers(customer_id):
 
     return jsonify(dict(customer)), 200
 
+# Get all customers route
+@app.route("/customers/all", methods=["GET"])
+def get_all_customers():
+
+    customers = db.get_all_customers()
+
+    return jsonify([dict(customer) for customer in customers]), 200
+
 # Update customer route
 @app.route("/customers/<int:customer_id>", methods=["PUT"])
 def update_customers(customer_id):
@@ -143,6 +151,14 @@ def get_orders(order_id):
         }), 404
 
     return jsonify(dict(order)), 200
+
+# Get all orders route
+@app.route("/orders/all", methods=["GET"])
+def get_all_orders():
+
+    orders = db.get_all_orders()
+
+    return jsonify([dict(order) for order in orders]), 200
 
 # Update order route
 @app.route("/orders/<int:order_id>", methods=["PUT"])

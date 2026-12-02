@@ -1,5 +1,6 @@
 import re
 
+# Creates customer class
 class Customer:
     def __init__(self, 
                  customer_id: int = None, 
@@ -27,7 +28,8 @@ class Customer:
         self.phone = phone
         self.email = email
 
-    
+    # Getters - retrieves a value like an attribute 
+    # Setters - defines what happens when you assign a new value
     @property
     def company(self):
         return self._company

@@ -102,6 +102,17 @@ def get_customer(customer_id):
             """, (customer_id,))
             customer = cur.fetchone()
             return customer
+# Return all customers
+def get_all_customers():
+    with closing(get_db_connection()) as conn:
+            with conn:
+                cur = conn.cursor()
+                cur.execute("""
+                SELECT * FROM customers
+                """
+                )
+                customers = cur.fetchall()
+                return customers
 
 # Update customer record
 def update_customer(customer_id, customer):
@@ -238,6 +249,18 @@ def get_order(order_id):
             """, (order_id,))
 
             return cur.fetchone()
+
+# Return all orders
+def get_all_orders():
+    with closing(get_db_connection()) as conn:
+            with conn:
+                cur = conn.cursor()
+                cur.execute("""
+                SELECT * FROM orders
+                """
+                )
+                orders = cur.fetchall()
+                return orders
 
 # Update order record
 def update_order(order_id, order):
