@@ -10,9 +10,9 @@ class Orders:
                  materials_fee: float = 0.0, 
                  labor_fee: float = 0.0, 
                  delivery_fee: float = 0.0, 
-                 total: float = 0.0,
+                 payment_date= None,
                  amount_paid: float = 0.0, 
-                 payment_method: str = None):
+                 payment_method: str = None,):
 
         
         self.order_id = order_id
@@ -23,6 +23,7 @@ class Orders:
         self.materials_fee = materials_fee
         self.labor_fee = labor_fee
         self.delivery_fee = delivery_fee
+        self.payment_date = payment_date
         self.amount_paid = amount_paid
         self.payment_method = payment_method
 
@@ -105,6 +106,11 @@ class Orders:
             raise TypeError("Amount paid must be a numeric value.")
                     
         self._amount_paid = round(float(value), 2)
+
+    @property
+    def balance_due(self):
+        return round(
+            self.total -self.amount_paid)
 
 
                     

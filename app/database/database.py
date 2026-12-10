@@ -47,7 +47,9 @@ def create_tables():
                 delivery_fee REAL,
                 total REAL,
                 amount_paid REAL,
+                payment_date TEXT,
                 payment_method TEXT,
+                balance_due REAL,
                 
                 FOREIGN KEY (customer_id)
                     REFERENCES customers(customer_id)
@@ -197,9 +199,11 @@ def add_order(order):
                     delivery_fee,
                     total,
                     amount_paid,
-                    payment_method
+                    payment_date,
+                    payment_method,
+                    balance_due
                  )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 order.customer_id,
                 order.order_date,
@@ -210,7 +214,9 @@ def add_order(order):
                 order.delivery_fee,
                 order.total,
                 order.amount_paid,
-                order.payment_method
+                order.payment_date,
+                order.payment_method,
+                order.balance_due
             ))
 
             order_id = cur.lastrowid
@@ -233,6 +239,7 @@ def get_order(order_id):
                     orders.delivery_fee,
                     orders.total,
                     orders.amount_paid,
+                    order.payment_date,
                     orders.payment_method,
                     customers.customer_id,
                     customers.first_name,
@@ -256,9 +263,19 @@ def get_all_orders():
             with conn:
                 cur = conn.cursor()
                 cur.execute("""
-                SELECT * FROM orders
-                """
-                )
+                SELECT 
+                    orders. *,
+                    customers.first_name,
+                    customers.last_name
+
+                FROM orders
+
+                INNER JOIN customers
+                    ON orders.customer_id = customers.customer_id
+
+                ORDER BY orders.order_id
+
+                """)
                 orders = cur.fetchall()
                 return orders
 
@@ -276,7 +293,8 @@ def update_order(order_id, order):
                     labor_fee = ?, 
                     delivery_fee = ?, 
                     total = ?, 
-                    amount_paid = ?, 
+                    amount_paid = ?,
+                    payment_date = ?, 
                     payment_method = ? 
                     
                 WHERE order_id = ?
@@ -289,6 +307,7 @@ def update_order(order_id, order):
                 order.delivery_fee,
                 order.total,
                 order.amount_paid,
+                order.payment_date,
                 order.payment_method,
                 order_id
             ))
@@ -304,33 +323,14 @@ def delete_order(order_id):
                 WHERE order_id = ?
             """, (order_id,))
 
-# Search order records
-def search_order(first_name=None, last_name=None, phone=None, email=None):
-    conditions = []
-    parameters = []
+# Search customer records
+def search_order(query):
+    
+    search_value = f"%{query}%"
+    parameters = [search_value] * 5
 
-    if first_name:
-        conditions.append("customers.first_name LIKE ?")
-        parameters.append(f"{first_name}%")
 
-    if last_name:
-        conditions.append("customers.last_name LIKE ?")
-        parameters.append(f"{last_name}%")
-
-    if phone:
-        conditions.append("customers.phone LIKE ?")
-        parameters.append(f"{phone}%")
-
-    if email:
-        conditions.append("customers.email LIKE ?")
-        parameters.append(f"{email}%")
-
-    query_conditions = " AND ".join(conditions)
-
-    if not conditions:
-        return []
-
-    query = f"""
+    sql_query = """
         SELECT 
             orders.*,
             customers.first_name,
@@ -343,13 +343,17 @@ def search_order(first_name=None, last_name=None, phone=None, email=None):
             INNER JOIN customers
                 ON orders.customer_id = customers.customer_id
 
-        WHERE {query_conditions}
+        WHERE orders.order_id LIKE ?
+            OR customers.first_name LIKE ?
+            OR customers.last_name LIKE ?
+            OR customers.phone LIKE ?
+            OR customers.email LIKE ?
     """
 
     with closing(get_db_connection()) as conn:
         with conn:
             cur = conn.cursor()
-            cur.execute(query, parameters)
+            cur.execute(sql_query, parameters)
 
             return cur.fetchall()
 

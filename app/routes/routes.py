@@ -2,6 +2,7 @@ from flask import Flask, jsonify, request
 from app.database import database as db
 from app.models.customer import Customer
 from app.models.orders import Orders
+import sqlite3
 
 app = Flask(__name__)
 
@@ -11,19 +12,23 @@ app = Flask(__name__)
 def create_customers():
 
     data = request.get_json()
+    try:
 
-    customer = Customer(
-        company=data.get("company"),
-        first_name=data.get("first_name"),
-        last_name=data.get("last_name"),
-        street_address=data.get("street_address"),
-        street_address_line_two=data.get("street_address_line_two"),
-        city=data.get("city"),
-        state=data.get("state"),
-        zip_code=data.get("zip_code"),
-        phone=data.get("phone"),
-        email=data.get("email")
-    )
+        customer = Customer(
+            company=data.get("company"),
+            first_name=data.get("first_name"),
+            last_name=data.get("last_name"),
+            street_address=data.get("street_address"),
+            street_address_line_two=data.get("street_address_line_two"),
+            city=data.get("city"),
+            state=data.get("state"),
+            zip_code=data.get("zip_code"),
+            phone=data.get("phone"),
+            email=data.get("email")
+        )
+
+    except ValueError as e:
+        return jsonify({"message": str(e)}), 400
     
     customer_id = db.add_customer(customer)
 
@@ -84,7 +89,14 @@ def update_customers(customer_id):
 @app.route("/customers/<int:customer_id>", methods=["DELETE"])
 def delete_customers(customer_id):
 
-    deleted = db.delete_customer(customer_id)
+    try:
+        
+        deleted = db.delete_customer(customer_id)
+
+    except sqlite3.IntegrityError:
+        return jsonify({
+            "message": "Cannot delete customer because they have exisiting orders."
+        }), 409
     
     if deleted == 0:
            return jsonify({"message": "Customer not found."}), 404
@@ -207,25 +219,21 @@ def delete_orders(order_id):
    
     return jsonify({"message": "Order deleted successfully."}), 200
 
-# Search customers route
-
+# Search orders route
 @app.route("/orders/search", methods=["GET"])
 def search_orders():
 
-    order = db.search_order(
-        first_name=request.args.get("first_name"), 
-        last_name=request.args.get("last_name"),
-        phone=request.args.get("phone"),
-        email=request.args.get("email")
-        )
+    query = request.args.get("query", "").strip()
     
-    if not order:
+    if not query:
         return jsonify([]), 200
+
+    order = db.search_order(query)
+
+    if not order:
+            return jsonify([]), 200
     
     return jsonify([dict(row) for row in order]), 200
     
-print(app.url_map)
-
-
 if __name__ == "__main__":
     app.run(debug=True)
