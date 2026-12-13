@@ -27,6 +27,7 @@ def create_customers():
             email=data.get("email")
         )
 
+    # Return a client error if customer data fails model validation
     except ValueError as e:
         return jsonify({"message": str(e)}), 400
     
@@ -98,9 +99,10 @@ def delete_customers(customer_id):
         
         deleted = db.delete_customer(customer_id)
 
+    # Prevent deletion of customers with existing orders to maintain database integrity
     except sqlite3.IntegrityError:
         return jsonify({
-            "message": "Cannot delete customer because they have exisiting orders."
+            "message": "Cannot delete customer because they have existing orders."
         }), 409
     
     if deleted == 0:
@@ -127,6 +129,7 @@ def create_orders():
 
     data = request.get_json()
 
+    # Verify that the customer exists before associating them with an order
     customer_id=data.get("customer_id")
 
     existing_customer = db.get_customer(customer_id)

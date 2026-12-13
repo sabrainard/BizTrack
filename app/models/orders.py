@@ -1,6 +1,10 @@
-from datetime import date
+# Formats dates for consistency
+from datetime import date 
 
+# Creates orders class to represent an order and manage
+# Order data validation and foramtting
 class Orders:
+    # Initialize order attributes using property setters for validation and formatting
     def __init__(self, 
                  order_id: int = None, 
                  customer_id: int = None,
@@ -28,10 +32,13 @@ class Orders:
         self.payment_method = payment_method
 
 
+    # Getters retrieve attribute values
+    # Setters control how values are validated, formatted, and assigned
     @property
     def order_date(self):
         return self._order_date
 
+    # Convert YYYY-MM-DD date strings into Python date object
     @order_date.setter
     def order_date(self, value):
         if value is None:
@@ -59,6 +66,7 @@ class Orders:
     def materials_fee(self):
         return self._materials_fee
 
+    # All of the fee setters verify input and convert to a decimal
     @materials_fee.setter
     def materials_fee(self, value):
         if not isinstance(value, (int, float)):

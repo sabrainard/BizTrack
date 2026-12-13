@@ -46,6 +46,7 @@ if page == "Overview":
 
     st.divider()
 
+    # Creates columns to enhance display
     col1, col2 = st.columns(2, border=True)
 
     with col1:
@@ -109,7 +110,8 @@ elif page == "Customers":
                                     params={"query": search_parameter.strip()},
                                     timeout=5
                                     )
-               
+
+                # If the request was successful, convert the JSON response into Python data
                 if response.status_code == 200:
                     results = response.json()
 
@@ -206,7 +208,7 @@ elif page == "Customers":
     # Add customer POST request
     if customer_action == "Add Customer":
 
-        # Initializes counter to clear add customer form
+        # Initialize the counter used to reset the edit order fields after a successful update
         if "add_customer_form" not in st.session_state:
             st.session_state.add_customer_form = 0
 
@@ -322,9 +324,9 @@ elif page == "Customers":
                         }
                     ) 
 
-                    # Run counter to clear form upon sucessful submission
-                    # this prevents the entire form from clearing if an 
-                    # error occurs in one of the fields
+                    # If the order was successfully created
+                    # Flag the success message to display after the page reloads
+                    # Increment the counter to generate new widget keys and clear the fields
                     if response.status_code == 201:
                         st.session_state.customer_added = True
                         st.session_state.add_customer_form += 1
@@ -352,6 +354,7 @@ elif page == "Customers":
         # Get customer list for drop down menu
         response = requests.get(f"{API_URL}/customers/all")
 
+        # If the request was successful, convert the JSON response into Python data
         if response.status_code == 200:
             customers = response.json()
 
@@ -408,6 +411,7 @@ elif page == "Customers":
                     f"{API_URL}/customers/{customer_id}"
                 )
 
+                # Flag the successful customer deletion and rerun the app to refresh the interface
                 if response.status_code == 200:
                     st.session_state.customer_deleted = True
                     st.rerun()
@@ -439,7 +443,8 @@ elif page == "Customers":
 
         # GET customer list request
         response = requests.get(f"{API_URL}/customers/all")
-    
+
+        # If the request was successful, convert the JSON response into Python data
         if response.status_code == 200:
             customers = response.json()
 
@@ -556,6 +561,7 @@ elif page == "Customers":
                     if response.status_code == 400:
                         st.error(response.json()["message"])
 
+                    # Flag the successful update and reset the edit customer fields
                     elif response.status_code == 200:
                         st.session_state.customer_updated = True
                         st.session_state.edit_customer_counter += 1
@@ -596,7 +602,7 @@ elif page == "Orders":
                                     params={"query": search_parameter.strip()},
                                     timeout=5
                                     )
-               
+                # If the request was successful, convert the JSON response into Python data
                 if response.status_code == 200:
                     results = response.json()
 
@@ -716,7 +722,8 @@ elif page == "Orders":
 
         # Retrieve customer list
         response = requests.get(f"{API_URL}/customers/all")
-        
+
+        # If the request was successful, convert the JSON response into Python data
         if response.status_code == 200:
             customers = response.json()
 
@@ -861,12 +868,13 @@ elif page == "Orders":
             
                         }
                     ) 
-
+                    # Display a success message and reset the input fields after creating an order
                     if response.status_code == 201:
                         st.session_state.order_added = True
                         st.session_state.add_order_form += 1
                         st.rerun()
 
+                    # Returns an error when request cannot be processed
                     elif response.status_code == 400:
                         st.error(response.json()["message"])
                     
@@ -889,6 +897,7 @@ elif page == "Orders":
         # GET list of all orders
         response = requests.get(f"{API_URL}/orders/all")
 
+        # If the request was successful, convert the JSON response into Python data
         if response.status_code == 200:
             orders = response.json()
 
@@ -944,6 +953,7 @@ elif page == "Orders":
                     f"{API_URL}/orders/{order_id}"
                 )
 
+                # Flag the successful delete and rerun to refresh interface
                 if response.status_code == 200:
                     st.session_state.order_deleted = True
                     st.rerun()
@@ -971,7 +981,8 @@ elif page == "Orders":
         
         # GET all orders
         response = requests.get(f"{API_URL}/orders/all")
-        
+
+        # If the request was successful, convert the JSON response into Python data
         if response.status_code == 200:
             orders = response.json()
         
@@ -1003,6 +1014,7 @@ elif page == "Orders":
             # GET all customer to retrive customer list
             response = requests.get(f"{API_URL}/customers/all")
 
+            # If the request was successful, convert the JSON response into Python data
             if response.status_code == 200:
                 customers = response.json()
 
@@ -1162,7 +1174,8 @@ elif page == "Orders":
                     
                             }
                         ) 
-        
+
+                        # Flag the successful update and reset the edit order fields
                         if response.status_code == 200:
                             st.session_state.order_updated = True
                             st.session_state.update_order_form += 1

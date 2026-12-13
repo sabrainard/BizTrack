@@ -1,7 +1,10 @@
-import re
+ # Regular expressions (regex) for input validation and formatting
+import re 
 
-# Creates customer class
+# Creates customer class to represent a customer and manage
+# Customer data validation and foramtting
 class Customer:
+    # Initialize customer attributes using property setters for validation and formatting
     def __init__(self, 
                  customer_id: int = None, 
                  company: str = None, 
@@ -28,12 +31,13 @@ class Customer:
         self.phone = phone
         self.email = email
 
-    # Getters - retrieves a value like an attribute 
-    # Setters - defines what happens when you assign a new value
+    # Getters retrieve attribute values
+    # Setters control how values are validated, formatted, and assigned
     @property
     def company(self):
         return self._company
 
+    # Remove leading and trailing whitespace and for consistency apply title case
     @company.setter
     def company(self, value):
         self._company = value.strip().title() if value else None
@@ -42,17 +46,18 @@ class Customer:
     def first_name(self):
         return self._first_name
 
+    # Require nonblank first and last names and standardize capitalization
     @first_name.setter
     def first_name(self, value):
         if not value or not value.strip():
             raise ValueError("First name cannot be empty. Please enter the customer's first name.")
-
         self._first_name = value.strip().title()
 
     @property
     def last_name(self):
         return self._last_name
 
+    # Validates input entry because this is a required value
     @last_name.setter
     def last_name(self, value):
         if not value or not value.strip():
@@ -109,11 +114,13 @@ class Customer:
         if not value or not value.strip():
             raise ValueError("Phone number cannot be empty. Please enter the customer's phone number.")
 
+        # regex used to set teh required format for the phone number
         digits = re.sub(r"\D", "", str(value))
 
         if len(digits) != 10:
             raise ValueError("Phone number must be 10 numerical digits.")
         else:
+            # formats the phone number into an easier to read format
             self._phone = f"({digits[:3]}) {digits[3:6]}-{digits[6:]}"
 
     @property
@@ -126,8 +133,10 @@ class Customer:
             raise ValueError("Email address cannot be empty. Please enter the customer's email address.")
 
         value = value.strip()
+        # Sets the required email format using a regex
         pattern = r"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.]+\.[A-Za-z]{2,7}$"
 
+        # Validates the email for consistency
         if not re.fullmatch(pattern, value):
             raise ValueError("Invalid email address format. Please try again.")
         else:
