@@ -65,18 +65,23 @@ def update_customers(customer_id):
 
     data = request.get_json()
 
-    customer = Customer(
-            company=data.get("company"),
-            first_name=data.get("first_name"),
-            last_name=data.get("last_name"),
-            street_address=data.get("street_address"),
-            street_address_line_two=data.get("street_address_line_two"),
-            city=data.get("city"),
-            state=data.get("state"),
-            zip_code=data.get("zip_code"),
-            phone=data.get("phone"),
-            email=data.get("email")
-        )
+    try: 
+
+        customer = Customer(
+                company=data.get("company"),
+                first_name=data.get("first_name"),
+                last_name=data.get("last_name"),
+                street_address=data.get("street_address"),
+                street_address_line_two=data.get("street_address_line_two"),
+                city=data.get("city"),
+                state=data.get("state"),
+                zip_code=data.get("zip_code"),
+                phone=data.get("phone"),
+                email=data.get("email")
+            )
+
+    except ValueError as e:
+            return jsonify({"message": str(e)}), 400
     
     updated = db.update_customer(customer_id, customer)
 

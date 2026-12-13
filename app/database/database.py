@@ -104,6 +104,7 @@ def get_customer(customer_id):
             """, (customer_id,))
             customer = cur.fetchone()
             return customer
+
 # Return all customers
 def get_all_customers():
     with closing(get_db_connection()) as conn:
@@ -171,7 +172,8 @@ def search_customer(query):
     WHERE company LIKE ?
     OR first_name LIKE ?
     OR last_name LIKE ?
-    OR phone LIKE ?
+    OR REPLACE(REPLACE(REPLACE(REPLACE(
+        customers.phone, '(', ''), ')', ''), '-', ''), ' ', '') LIKE ?
     OR email LIKE ?
     """
 
@@ -223,7 +225,7 @@ def add_order(order):
 
         return order_id
 
-# Get Order
+# Get order
 def get_order(order_id):
     with closing(get_db_connection()) as conn:
         with conn:
@@ -327,7 +329,7 @@ def delete_order(order_id):
 def search_order(query):
     
     search_value = f"%{query}%"
-    parameters = [search_value] * 5
+    parameters = [search_value] * 6
 
 
     sql_query = """
@@ -344,9 +346,11 @@ def search_order(query):
                 ON orders.customer_id = customers.customer_id
 
         WHERE orders.order_id LIKE ?
+            OR orders.product_name LIKE ?
             OR customers.first_name LIKE ?
             OR customers.last_name LIKE ?
-            OR customers.phone LIKE ?
+            OR REPLACE(REPLACE(REPLACE(REPLACE(
+                customers.phone, '(', ''), ')', ''), '-', ''), ' ', '') LIKE ?
             OR customers.email LIKE ?
     """
 

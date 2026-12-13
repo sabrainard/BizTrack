@@ -3,14 +3,17 @@ import requests
 import pandas as pd
 from datetime import date
 
+# Variable for API URL for convenience 
 API_URL = "http://127.0.0.1:5000"
 
+# Sets page title and icon
 st.set_page_config(
     page_title="BizTrack",
     page_icon="🌳",
     layout="wide"
 )
 
+# Displays and centers title and description
 st.markdown(
     "<h1 style='text-align: center;'>🌳 BizTrack</h1>",
     unsafe_allow_html=True
@@ -21,6 +24,7 @@ st.markdown(
     unsafe_allow_html=True
 )
 
+# Creates side navigation menu
 st.sidebar.title("Navigation")
 
 page = st.sidebar.radio(
@@ -37,13 +41,15 @@ if page == "Overview":
 elif page == "Customers":
     st.header("Customers")
 
+    # Creates customer options drop down menu
     customer_action = st.selectbox(
         "Select an action",
         ["Choose an option...","Search Customers", "Add Customer", "Delete Customer", "Edit Customer"],
         filter_mode=None
     )
 
-    # Search customers form
+    # Creates search customers form allowing the search to be executed
+    # using either the enter key or the search button
     if customer_action == "Search Customers":
         with st.form("search_customer", enter_to_submit=True):
             search_parameter = st.text_input(
@@ -65,7 +71,8 @@ elif page == "Customers":
                 if response.status_code == 200:
                     results = response.json()
 
-                    # Display customer information in a table
+                    # Display customer information in a table using Pandas by converting
+                    # returned JSON data into dataframes to ease manipulation of the columns
                     if results:
                         df = pd.DataFrame(results)
                         df = df[[
@@ -144,7 +151,7 @@ elif page == "Customers":
                 else:
                     st.error(f"API returned status {response.status_code}: {response.text}")
 
-            # Handle errors
+            # Handles Flask errors
             except requests.exceptions.ConnectionError:
                 st.error("Unable to connect Flask API")
             except requests.exceptions.Timeout:
@@ -154,18 +161,22 @@ elif page == "Customers":
             except Exception as e:
                 st.error(f"An unexpected error has occurred: {e}.")
 
-    # Add customer request
+    # Add customer POST request
     if customer_action == "Add Customer":
 
-        # Initialize counter to clear ad customer form
+        # Initializes counter to clear add customer form
         if "add_customer_form" not in st.session_state:
             st.session_state.add_customer_form = 0
 
+        # Preserve the sucess status accross reruns
+        # Resets the status after dispalying message
+        # to prevent repeated notifications
         if st.session_state.get("customer_added", False):
             st.success("Customer added successfully!")
             st.session_state.customer_added = False
 
-        # Add customer form
+        # Creates add customer form allowing for submission by either
+        # the enter key or the save button
         with st.form(
             f"add_form_{st.session_state.add_customer_form}", 
             enter_to_submit=True,
@@ -246,7 +257,7 @@ elif page == "Customers":
                     st.error("First and last name are required")
                             
                 elif not phone or not phone.strip():
-                    st.error("Phone number is required")    
+                    st.error("Phone number is required")       
                             
                 elif not email or not email.strip():
                     st.error("Email address is required")  
@@ -269,11 +280,15 @@ elif page == "Customers":
                         }
                     ) 
 
+                    # Run counter to clear form upon sucessful submission
+                    # this prevents the entire form from clearing if an 
+                    # error occurs in one of the fields
                     if response.status_code == 201:
                         st.session_state.customer_added = True
                         st.session_state.add_customer_form += 1
                         st.rerun()
 
+                    # Returns an error when request cannot be processed
                     elif response.status_code == 400:
                         st.error(response.json()["message"])
                     
@@ -281,24 +296,26 @@ elif page == "Customers":
                         st.error(f"Error adding customer: {response.text}")
           
     # Delete customer
-   
     if customer_action == "Delete Customer":
 
         st.subheader("Delete Customer")
 
+        # Display the deletion confirmation after rerun.
         if st.session_state.get("customer_deleted", False):
             st.success("Customer deleted successfully!")
             st.session_state.customer_deleted = False
 
         chosen_customer = None
 
-        # Actual DELETE request
+        # Get customer list for drop down menu
         response = requests.get(f"{API_URL}/customers/all")
 
         if response.status_code == 200:
             customers = response.json()
 
-            # Get and display customer list
+            # Use a lambda function to display customer IDs first and last names
+            # in a readable format while retaining the complete
+            # customer dictionary
             if customers:
                 chosen_customer = st.selectbox(
                     "Select Customer",
@@ -325,14 +342,14 @@ elif page == "Customers":
             border=True
         ):
 
-            # Confirm to prevent unwanted deletion       
+            # Creates confirm checkbox to prevent unwanted deletion       
             confirm_deletion = st.checkbox(
                 "I confirm that I want to delete this customer."
             )
 
             submitted = st.form_submit_button("Delete Customer")
 
-        # Verifiy required inputs
+        # Verify required inputs
         if submitted:
 
             if chosen_customer is None:
@@ -344,6 +361,7 @@ elif page == "Customers":
             else:
                 customer_id = chosen_customer["customer_id"]
 
+                # Actual DELETE request
                 response = requests.delete(
                     f"{API_URL}/customers/{customer_id}"
                 )
@@ -352,6 +370,9 @@ elif page == "Customers":
                     st.session_state.customer_deleted = True
                     st.rerun()
 
+                # Prevents deletion of a customer associated
+                # with an existing order to preserve database
+                # integrity
                 elif response.status_code == 409:
                     st.warning(response.json()["message"])  
 
@@ -363,22 +384,24 @@ elif page == "Customers":
     
         st.subheader("Edit Customer")
 
+        # Initializes edit customer counter
         if "edit_customer_counter" not in st.session_state:
             st.session_state.edit_customer_counter = 0
 
+        # Display the update confirmation after rerun.
         if st.session_state.get("customer_updated", False):
             st.success("Customer updated successfully!")
             st.session_state.customer_updated = False
 
         chosen_customer = None
 
-        # Actual PUT request
+        # GET customer list request
         response = requests.get(f"{API_URL}/customers/all")
     
         if response.status_code == 200:
             customers = response.json()
 
-            # Get and display customer list
+            # Use of lambda function to display customer ID and names
             if customers:
                 chosen_customer = st.selectbox(
                     "Select Customer",
@@ -401,7 +424,9 @@ elif page == "Customers":
 
         if chosen_customer is not None:
             customer_id = chosen_customer["customer_id"]
-                
+
+
+            # Update customer form    
             with st.form(f"update_customer_{customer_id}", 
                         clear_on_submit=False,
                         enter_to_submit=False,
@@ -455,12 +480,20 @@ elif page == "Customers":
                                     
                     submitted = st.form_submit_button("Save")
 
+            # Error handling for update customer
             if submitted:
 
-                if not all([first_name, last_name, phone, email]):
-                    st.error("Please complete all required fields.")
+                if not first_name or not first_name.strip() or not last_name or not last_name.strip():
+                    st.error("First and last name are required")
+                                            
+                elif not phone or not phone.strip():
+                    st.error("Phone number is required")       
+                                            
+                elif not email or not email.strip():
+                    st.error("Email address is required")
 
-                else:    
+                else:  
+                    # Actual PUT request  
                     response = requests.put(
                         f"{API_URL}/customers/{customer_id}",
                         json={
@@ -476,8 +509,12 @@ elif page == "Customers":
                             "zip_code": zip_code
                         }
                     ) 
-        
-                    if response.status_code == 200:
+                    
+                    # Trigger ValueError for incorrect phone or email formatting
+                    if response.status_code == 400:
+                        st.error(response.json()["message"])
+
+                    elif response.status_code == 200:
                         st.session_state.customer_updated = True
                         st.session_state.edit_customer_counter += 1
                         st.rerun()
@@ -485,10 +522,11 @@ elif page == "Customers":
                     else:
                         st.error(f"Error editing customer: {response.text}")            
 
-
+# Begin operations for orders page
 elif page == "Orders":
     st.header("Orders")
 
+    # Creates drop down menu to order options
     customer_action = st.selectbox(
         "Select an action",
         ["Search Orders", "Add Order", "Delete Order", "Edit Order"],
@@ -496,9 +534,11 @@ elif page == "Orders":
         index=None,
         placeholder="Choose an option"
     )
-    
+
+    # Search orders operation
     if customer_action == "Search Orders":
         
+        # Creates search order form
         with st.form("search_order", enter_to_submit=True):
             search_parameter = st.text_input(
                 "Enter search criteria (product name, first name, last name, email, or phone number):" 
@@ -507,7 +547,8 @@ elif page == "Orders":
             submitted = st.form_submit_button("Search")
 
         if submitted:    
-            
+
+            # GET request for order search
             try:
                 response = requests.get(f"{API_URL}/orders/search",
                                     params={"query": search_parameter.strip()},
@@ -516,7 +557,8 @@ elif page == "Orders":
                
                 if response.status_code == 200:
                     results = response.json()
-                    
+
+                    # Pandas to create and manipulate tables
                     if results:
                         df = pd.DataFrame(results)
                         df = df[[
@@ -615,17 +657,21 @@ elif page == "Orders":
             except Exception as e:
                 st.error(f"An unexpected error has occurred: {e}.")
 
+    # Add order
     if customer_action == "Add Order":   
 
+        # Initializes add order counter
         if "add_order_form" not in st.session_state:
             st.session_state.add_order_form = 0
 
+        # Display the add confirmation after rerun.
         if st.session_state.get("order_added", False):
             st.success("Order added successfully!")
             st.session_state.order_added = False
         
         chosen_customer = None
-        
+
+        # Retrieve customer list
         response = requests.get(f"{API_URL}/customers/all")
         
         if response.status_code == 200:
@@ -636,7 +682,9 @@ elif page == "Orders":
             st.error(f"Unable to retrieve customers. Status Code: {response.status_code}")
             st.write(response.text)                                                             
         
-        
+        # Used a container to allow calculations to be
+        # updated as they are entered without requiring
+        # the user to click save
         with st.container():
 
             st.subheader("Enter Order Information") 
@@ -742,7 +790,9 @@ elif page == "Orders":
 
             # Display total and amount due
             total_col, balance_col = st.columns(2)
-            
+
+            # Display the calculated total and balance due using 
+            #st.metric to provide easy to read summary
             with total_col:
                 st.metric("Total", f"${total:,.2f}")
             
@@ -757,6 +807,7 @@ elif page == "Orders":
                     st.error("Please select a customer")
 
                 else:
+                    # Actual POST request
                     response = requests.post(
                         f"{API_URL}/orders",
                         json={
@@ -789,6 +840,7 @@ elif page == "Orders":
 
         st.subheader("Delete Order")
 
+        # Display the deletion confirmation after rerun.
         if st.session_state.get("order_deleted", False):
             st.success("Order deleted successfully!")
             st.session_state.order_deleted = False
@@ -796,13 +848,13 @@ elif page == "Orders":
 
         chosen_order = None
 
-        # Actual DELETE request
+        # GET list of all orders
         response = requests.get(f"{API_URL}/orders/all")
 
         if response.status_code == 200:
             orders = response.json()
 
-            # Get and display order list
+            # Used lambda function to display order is and names
             if orders:
                 chosen_order = st.selectbox(
                     "Select Order",
@@ -849,6 +901,7 @@ elif page == "Orders":
             else:
                 order_id = chosen_order["order_id"]
 
+                # Actual Delete request
                 response = requests.delete(
                     f"{API_URL}/orders/{order_id}"
                 )
@@ -860,13 +913,16 @@ elif page == "Orders":
                 else:
                     st.error(f"Error deleting order: {response.text}") 
 
+    # Edit order action
     if customer_action == "Edit Order":
 
         st.subheader("Edit Order")
-        
+
+        # Initialize edit order form counter
         if "update_order_form" not in st.session_state:
             st.session_state.update_order_form = 0
-        
+
+        # Display the updated confirmation after rerun.
         if st.session_state.get("order_updated", False):
             st.success("Order updated successfully!")
             st.session_state.order_updated = False
@@ -875,13 +931,13 @@ elif page == "Orders":
         
         chosen_order = None
         
-        # Get order list
+        # GET all orders
         response = requests.get(f"{API_URL}/orders/all")
         
         if response.status_code == 200:
             orders = response.json()
         
-            # Get and display order list
+            # Creates drop down and uses lambda function to display only necessary info
             if orders:
                 chosen_order = st.selectbox(
                     "Select Order",
@@ -906,8 +962,8 @@ elif page == "Orders":
 
             order_id = chosen_order["order_id"]    
 
-            # Retrieve customer list
-            reponse = requests.get(f"{API_URL}/customers/all")
+            # GET all customer to retrive customer list
+            response = requests.get(f"{API_URL}/customers/all")
 
             if response.status_code == 200:
                 customers = response.json()
@@ -922,163 +978,161 @@ elif page == "Orders":
                 None
             )
 
-            with st.form(
-                "update_order",
-                clear_on_submit=True,
-                enter_to_submit=False,
-                border=True
-            ):
+            
+            # Creates container to update order
+            with st.container():
+            
+                st.subheader("Update Order Information") 
+                
+                customer_col, date_col = st.columns(2)
         
-                with st.container():
-            
-                    st.subheader("Update Order Information") 
+                with customer_col:
+        
+                    # Create drop down menu to display customer list using lambda function
+                    if customers:
+                        chosen_customer = st.selectbox(
+                            "Select Customer",
+                            customers,
+                            format_func=lambda customer: (
+                            f"{customer['first_name']} " 
+                            F"{customer['last_name']} "
+                            f"(ID: {customer['customer_id']})"
+                        ),
+                        index=customer_index,
+                        placeholder="Choose a customer"
+                        )
                     
-                    customer_col, date_col = st.columns(2)
-            
-                    with customer_col:
-            
-                        # Get and display customer list
-                        if customers:
-                            chosen_customer = st.selectbox(
-                                "Select Customer",
-                                customers,
-                                format_func=lambda customer: (
-                                f"{customer['first_name']} " 
-                                F"{customer['last_name']} "
-                                f"(ID: {customer['customer_id']})"
-                            ),
-                            index=customer_index,
-                            placeholder="Choose a customer"
-                            )
+                    else:
+                        customers = []
+                        st.info("No customers found.")
+        
+                with date_col:
+
+                    # Makes date format more user friendly
+                    order_date = st.date_input("Order Date",
+                        format="MM/DD/YYYY",
+                            value=chosen_order["order_date"]
+                    )
+        
+                product_name = st.text_input(
+                    "Product Name",
+                    value=chosen_order["product_name"]
+                    )
+                    
+                fee_col, payment_col = st.columns(2)
+        
+                with fee_col:
+        
+                    materials_fee = st.number_input(
+                        "Materials Fee",
+                        min_value=0.0,
+                        value=float(chosen_order["materials_fee"] or 0.0),
+                        format="%.2f",
+                        key=f"materials_fee_{order_id}_{st.session_state.update_order_form}"
+                    )
+        
+                    labor_fee = st.number_input(
+                        "Labor Fee",
+                        min_value=0.0,
+                        value=float(chosen_order["labor_fee"] or 0.0),
+                        format="%.2f",
+                        key=f"labor_fee_{order_id}_{st.session_state.update_order_form}"
+                    )
                         
+                    delivery_fee = st.number_input(
+                        "Delivery Fee",
+                        min_value=0.0,
+                        value=float(chosen_order["delivery_fee"] or 0.0),
+                        format="%.2f",
+                        key=f"delivery_fee_{order_id}_{st.session_state.update_order_form}"
+                    )
+                    
+                with payment_col:
+
+                    status_option = ["In Progess", "Pending", "Completed"]
+                        
+                    order_status = st.selectbox("Order Status",
+                            options=status_option,
+                            index=status_option.index(chosen_order["order_status"])
+                    )
+                        
+                    amount_paid = st.number_input(
+                        "Amount Paid",
+                        min_value=0.0,
+                        value=float(chosen_order["amount_paid"]),
+                        format="%.2f",
+                        key=f"amount_paid_{order_id}_{st.session_state.update_order_form}"
+                        )
+
+                    method_option = ["Cash", "Check", "Card"]
+        
+                    payment_method = st.selectbox(
+                        "Payment Method",
+                        options=method_option,
+                        index=(
+                            method_option.index(chosen_order["payment_method"])
+                            if chosen_order["payment_method"] in method_option
+                            else None
+                        ),
+                        placeholder="Choose payment method"
+                    )
+
+                # Initilize variables
+                materials_fee = materials_fee or 0.0
+                labor_fee = labor_fee or 0.0
+                delivery_fee = delivery_fee or 0.0
+                amount_paid = amount_paid or 0.0
+        
+                # Calculate total and amount due
+                total = materials_fee + labor_fee + delivery_fee
+                balance_due = total - amount_paid
+        
+                # Display total and amount due
+                total_col, balance_col = st.columns(2)
+
+                # Used st.metric to display total and balance due
+                with total_col:
+                    st.metric("Total", f"${total:,.2f}")
+                    
+                with balance_col:
+                    st.metric("Balance Due", f"${balance_due:.2f}")
+                    
+                submitted = st.button("Save")
+        
+                if submitted:
+        
+                    if not chosen_customer:
+                        st.error("Please select a customer")
+        
+                    else:
+                        # Actual PUT request to save order information
+                        response = requests.put(
+                            f"{API_URL}/orders/{order_id}",
+                            json={
+                                "customer_id": chosen_customer["customer_id"],
+                                "order_date": str(order_date),
+                                "order_status": order_status,
+                                "product_name": product_name,
+                                "materials_fee": materials_fee,
+                                "labor_fee": labor_fee,
+                                "delivery_fee": delivery_fee,
+                                "amount_paid": amount_paid,
+                                "payment_method": payment_method
+                    
+                            }
+                        ) 
+        
+                        if response.status_code == 200:
+                            st.session_state.order_updated = True
+                            st.session_state.update_order_form += 1
+                            st.rerun()
+        
+                        elif response.status_code == 400:
+                            st.error(response.json()["message"])
+                            
                         else:
-                            customers = []
-                            st.info("No customers found.")
-            
-                    with date_col:
-            
-                        order_date = st.date_input("Order Date",
-                            format="MM/DD/YYYY",
-                                value=chosen_order["order_date"]
-                        )
-            
-                    product_name = st.text_input(
-                        "Product Name",
-                        value=chosen_order["product_name"]
-                        )
-                        
-                    fee_col, payment_col = st.columns(2)
-            
-                    with fee_col:
-            
-                        materials_fee = st.number_input(
-                            "Materials Fee",
-                            min_value=0.0,
-                            value=float(chosen_order["materials_fee"] or 0.0),
-                            format="%.2f",
-                            key=f"materials_fee_{st.session_state.update_order_form}"
-                        )
-            
-                        labor_fee = st.number_input(
-                            "Labor Fee",
-                            min_value=0.0,
-                            value=float(chosen_order["labor_fee"] or 0.0),
-                            format="%.2f",
-                            key=f"labor_fee_{st.session_state.update_order_form}"
-                        )
-                            
-                        delivery_fee = st.number_input(
-                            "Delivery Fee",
-                            min_value=0.0,
-                            value=float(chosen_order["delivery_fee"] or 0.0),
-                            format="%.2f",
-                            key=f"delivery_fee_{st.session_state.update_order_form}"
-                        )
-                        
-                    with payment_col:
-
-                        status_option = ["In Progess", "Pending", "Completed"]
-                            
-                        order_status = st.selectbox("Order Status",
-                                options=status_option,
-                                index=status_option.index(chosen_order["order_status"])
-                        )
-                            
-                        amount_paid = st.number_input(
-                            "Amount Paid",
-                            min_value=0.0,
-                            value=float(chosen_order["amount_paid"]),
-                            format="%.2f",
-                            key=f"amount_paid_{st.session_state.update_order_form}"
-                            )
-
-                        method_option = ["Cash", "Check", "Card"]
-            
-                        payment_method = st.selectbox(
-                            "Payment Method",
-                            options=method_option,
-                            index=(
-                                method_option.index(chosen_order["payment_method"])
-                                if chosen_order["payment_method"] in method_option
-                                else None
-                            ),
-                            placeholder="Choose payment method"
-                        )
-
-                    # Initilize variables
-                    materials_fee = materials_fee or 0.0
-                    labor_fee = labor_fee or 0.0
-                    delivery_fee = delivery_fee or 0.0
-                    amount_paid = amount_paid or 0.0
-            
-                    # Calculate total and amount due
-                    total = materials_fee + labor_fee + delivery_fee
-                    balance_due = total - amount_paid
-            
-                    # Display total and amount due
-                    total_col, balance_col = st.columns(2)
-                        
-                    with total_col:
-                        st.metric("Total", f"${total:,.2f}")
-                        
-                    with balance_col:
-                        st.metric("Balance Due", f"${balance_due:.2f}")
-                        
-                    submitted = st.form_submit_button("Save")
-            
-                    if submitted:
-            
-                        if not chosen_customer:
-                            st.error("Please select a customer")
-            
-                        else:
-                            response = requests.put(
-                                f"{API_URL}/orders/{order_id}",
-                                json={
-                                    "customer_id": chosen_customer["customer_id"],
-                                    "order_date": str(order_date),
-                                    "order_status": order_status,
-                                    "product_name": product_name,
-                                    "materials_fee": materials_fee,
-                                    "labor_fee": labor_fee,
-                                    "delivery_fee": delivery_fee,
-                                    "amount_paid": amount_paid,
-                                    "payment_method": payment_method
-                        
-                                }
-                            ) 
-            
-                            if response.status_code == 200:
-                                st.session_state.order_updated = True
-                                st.session_state.update_order_form += 1
-                                st.rerun()
-            
-                            elif response.status_code == 400:
-                                st.error(response.json()["message"])
-                                
-                            else:
-                                st.error(f"Error updating order: {response.text}")
-            
+                            st.error(f"Error updating order: {response.text}")
+        
 
                 
 

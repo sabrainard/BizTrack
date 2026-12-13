@@ -112,7 +112,7 @@ class Customer:
         digits = re.sub(r"\D", "", str(value))
 
         if len(digits) != 10:
-            raise ValueError("Phone number must be 10 digits.")
+            raise ValueError("Phone number must be 10 numerical digits.")
         else:
             self._phone = f"({digits[:3]}) {digits[3:6]}-{digits[6:]}"
 
