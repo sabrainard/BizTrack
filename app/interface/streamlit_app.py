@@ -790,7 +790,7 @@ elif page == "Orders":
 
                 order_date = st.date_input(
                     "Order Date",
-                    value=date.fromisoformat(chosen_order["order_date"]),
+                    value=date.today(),
                     format="MM/DD/YYYY"
                 )
                 order_status = st.selectbox("Order Status",
