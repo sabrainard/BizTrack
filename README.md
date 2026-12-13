@@ -26,6 +26,86 @@ Stephanie Brainard | Strayer University | CIS 375 Course Project
 - Error handling
 - Web-based user interface
 
+## Application Screenshots
+
+### Overview
+
+The main interface provides an overview of BizTrack's functionality
+and navigation options.
+
+![BizTrack Overview](screenshots/overview.png)
+
+<details>
+<summary><strong>Customer Management</strong></summary>
+
+### Search Customers
+
+Search customer records using names, company information,
+email addresses, or phone numbers.
+
+![Search Customers](screenshots/search_customers.png)
+
+### Add Customer
+
+Create customer records with contact and address information.
+
+![Add Customer](screenshots/add_customer.png)
+
+### Edit Customer
+
+Retrieve and update existing customer information through
+automatically populated fields.
+
+![Edit Customer](screenshots/edit_customer.png)
+
+### Delete Customer
+
+Remove customer records with a confirmation requirement to
+prevent accidental deletion.
+
+![Delete Customer](screenshots/delete_customer.png)
+
+</details>
+
+<details>
+<summary><strong>Order Management</strong></summary>
+
+### Search Orders
+
+Retrieve order details alongside associated customer information,
+payment records, and outstanding balances.
+
+![Search Orders](screenshots/search_orders.png)
+
+### Add Order
+
+Create orders with automatic calculations for materials,
+labor, delivery fees, and remaining balances.
+
+![Add Order](screenshots/add_order.png)
+
+### Edit Order
+
+Update existing orders, payment information, and order status
+with automatic recalculation of financial totals.
+
+![Edit Order](screenshots/edit_order.png)
+
+</details>
+
+<details>
+<summary><strong>Data Integrity and Error Handling</strong></summary>
+
+### Customer Deletion Protection
+
+BizTrack prevents the deletion of customers with existing orders
+to maintain referential integrity and preserve associated order
+records.
+
+![Customer Deletion Validation](screenshots/validation.png)
+
+</details>
+
 ## Installation
 
 Install Python 3.13
