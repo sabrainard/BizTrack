@@ -32,10 +32,52 @@ page = st.sidebar.radio(
     ["Overview", "Customers", "Orders"]
 )
 
-# Page navigation
+# Page navigation overview page application intorduction
 if page == "Overview":
     st.header("Overview")
-    st.write("Welcome to BizTrack!")
+    st.subheader("Welcome to BizTrack!")
+
+    st.write("""
+        BizTrack is a business management application designed to help
+        small woodworking and furniture restoration businesses organize
+        customer information, manage orders, and track outstanding
+        balances in one convenient location.
+    """)
+
+    st.divider()
+
+    col1, col2 = st.columns(2, border=True)
+
+    with col1:
+        st.subheader("👥 Customer Management")
+
+        st.markdown("""
+        - Add new customers.
+        - Search existing customer records.
+        - Update customer information.
+        - Delete customer records.
+        """)
+
+    with col2:
+        st.subheader("📦 Order Management")
+
+        st.markdown("""
+        - Create and manage customer orders.
+        - Track order status.
+        - Record materials, labor, and delivery fees.
+        - Track payments and outstanding balances.
+        - Automatically calculate order totals.
+        """)
+
+    st.divider()
+
+    st.subheader("Getting Started")
+
+    st.write("""
+        Use the navigation menu to select Customers or Orders.
+        To create a new order, ensure that the customer has been
+        added to the system first.
+    """)
 
 # Customer options navigation
 elif page == "Customers":
@@ -74,7 +116,7 @@ elif page == "Customers":
                     # Display customer information in a table using Pandas by converting
                     # returned JSON data into dataframes to ease manipulation of the columns
                     if results:
-                        df = pd.DataFrame(results)
+                        df = pd.DataFrame(results).fillna("")
                         df = df[[
                             "customer_id",
                             "company",
@@ -125,11 +167,11 @@ elif page == "Customers":
                                 "Address": st.column_config.TextColumn(
                                     width="medium"
                                 ),
-                                "Address Line 2": st.column_config.TextColumn(
-                                    width="medium"),
+                                "Address 2": st.column_config.TextColumn(
+                                    width="small"),
                                 
                                 "City": st.column_config.TextColumn(
-                                    width="small"),
+                                    width="medium"),
                                 
                                 "State": st.column_config.TextColumn(
                                     width="small"),
@@ -560,7 +602,7 @@ elif page == "Orders":
 
                     # Pandas to create and manipulate tables
                     if results:
-                        df = pd.DataFrame(results)
+                        df = pd.DataFrame(results).fillna("")
                         df = df[[
                             "order_status",
                             "order_id",
@@ -597,7 +639,7 @@ elif page == "Orders":
                             "total": "Total",
                             "amount_paid": "Amount Paid",
                             "balance_due": "Balance Due",
-                            "payment_method": "Payment Method",
+                            "payment_method": "Method",
                             "payment_date": "Payment Date"
                         })
                         
@@ -610,11 +652,9 @@ elif page == "Orders":
                                     width="small",
                                     format="%d"
                                 ),
-
                                 "Order Date": st.column_config.DateColumn(
                                     format="MM/DD/YYYY"
                                 ),
-
                                 "Status": st.column_config.TextColumn(
                                     width="small"
                                 ),
@@ -635,6 +675,9 @@ elif page == "Orders":
                                 ),
                                 "Amount Paid": st.column_config.NumberColumn(
                                     format="$%.2f"
+                                ),
+                                "Payment Date": st.column_config.DateColumn(
+                                    format="MM/DD/YYYY"
                                 ),
                                 "Balance Due": st.column_config.NumberColumn(
                                     format="$%.2f"
@@ -689,9 +732,9 @@ elif page == "Orders":
 
             st.subheader("Enter Order Information") 
         
-            customer_col, date_col = st.columns(2)
+            col_1, col_2 = st.columns(2)
 
-            with customer_col:
+            with col_1:
 
                 # Get and display customer list
                 if customers:
@@ -711,22 +754,11 @@ elif page == "Orders":
                     customers = []
                     st.info("No customers found.")
 
-            with date_col:
-
-                order_date = st.date_input("Order Date",
-                    format="MM/DD/YYYY"
+                product_name = st.text_input(
+                    "Product Name",
+                    value=None,
+                    placeholder="Enter product name"
                 )
-
-            product_name = st.text_input(
-                "Product Name",
-                value=None,
-                placeholder="Enter product name"
-                )
-            
-            fee_col, payment_col = st.columns(2)
-
-            with fee_col:
-
                 materials_fee = st.number_input(
                     "Materials Fee",
                     min_value=0.0,
@@ -735,7 +767,7 @@ elif page == "Orders":
                     format="%.2f",
                     key=f"materials_fee_{st.session_state.add_order_form}"
                 )
-
+            
                 labor_fee = st.number_input(
                     "Labor Fee",
                     min_value=0.0,
@@ -744,7 +776,7 @@ elif page == "Orders":
                     format="%.2f",
                     key=f"labor_fee_{st.session_state.add_order_form}"
                 )
-                
+                            
                 delivery_fee = st.number_input(
                     "Delivery Fee",
                     min_value=0.0,
@@ -753,15 +785,19 @@ elif page == "Orders":
                     format="%.2f",
                     key=f"delivery_fee_{st.session_state.add_order_form}"
                 )
-            
-            with payment_col:
 
+            with col_2:
+
+                order_date = st.date_input(
+                    "Order Date",
+                    value=date.fromisoformat(chosen_order["order_date"]),
+                    format="MM/DD/YYYY"
+                )
                 order_status = st.selectbox("Order Status",
                     ["In Progess", "Pending", "Completed"], 
                     index=None,
                     placeholder="Choose order status" 
                 )
-                
                 amount_paid = st.number_input(
                     "Amount Paid",
                     min_value=0.0,
@@ -770,7 +806,9 @@ elif page == "Orders":
                     format="%.2f",
                     key=f"amount_paid_{st.session_state.add_order_form}"
                 )
-
+                payment_date = st.date_input("Payment Date",
+                    format="MM/DD/YYYY"
+                )
                 payment_method = st.selectbox(
                     "Payment Method",
                     ["Cash", "Check", "Card"],
@@ -984,11 +1022,11 @@ elif page == "Orders":
             
                 st.subheader("Update Order Information") 
                 
-                customer_col, date_col = st.columns(2)
-        
-                with customer_col:
-        
-                    # Create drop down menu to display customer list using lambda function
+                col_1, col_2 = st.columns(2)
+                
+                with col_1:
+    
+                    # Get and display customer list
                     if customers:
                         chosen_customer = st.selectbox(
                             "Select Customer",
@@ -1001,80 +1039,81 @@ elif page == "Orders":
                         index=customer_index,
                         placeholder="Choose a customer"
                         )
-                    
+                
                     else:
                         customers = []
                         st.info("No customers found.")
-        
-                with date_col:
-
-                    # Makes date format more user friendly
-                    order_date = st.date_input("Order Date",
-                        format="MM/DD/YYYY",
-                            value=chosen_order["order_date"]
+    
+                    product_name = st.text_input(
+                        "Product Name",
+                        value=chosen_order["product_name"],
+                        placeholder="Enter product name"
                     )
-        
-                product_name = st.text_input(
-                    "Product Name",
-                    value=chosen_order["product_name"]
-                    )
-                    
-                fee_col, payment_col = st.columns(2)
-        
-                with fee_col:
-        
                     materials_fee = st.number_input(
                         "Materials Fee",
                         min_value=0.0,
                         value=float(chosen_order["materials_fee"] or 0.0),
+                        placeholder="Enter materials fee",
                         format="%.2f",
                         key=f"materials_fee_{order_id}_{st.session_state.update_order_form}"
                     )
-        
+                
                     labor_fee = st.number_input(
                         "Labor Fee",
                         min_value=0.0,
                         value=float(chosen_order["labor_fee"] or 0.0),
+                        placeholder="Enter labor fee",
                         format="%.2f",
                         key=f"labor_fee_{order_id}_{st.session_state.update_order_form}"
                     )
-                        
+                                
                     delivery_fee = st.number_input(
                         "Delivery Fee",
                         min_value=0.0,
                         value=float(chosen_order["delivery_fee"] or 0.0),
+                        placeholder="Enter delivery fee",
                         format="%.2f",
                         key=f"delivery_fee_{order_id}_{st.session_state.update_order_form}"
                     )
-                    
-                with payment_col:
-
-                    status_option = ["In Progess", "Pending", "Completed"]
-                        
-                    order_status = st.selectbox("Order Status",
-                            options=status_option,
-                            index=status_option.index(chosen_order["order_status"])
+    
+                with col_2:
+    
+                    order_date = st.date_input(
+                        "Order Date",
+                        value=date.fromisoformat(chosen_order["order_date"]),
+                        format="MM/DD/YYYY"
                     )
-                        
+                    status_options = ["In Progress", "Pending", "Completed"]
+
+                    order_status = st.selectbox(
+                        "Order Status",
+                        status_options,
+                        index=status_options.index(chosen_order["order_status"])
+                        if chosen_order["order_status"] in status_options else None,
+                        placeholder="Choose order status"
+                    )
                     amount_paid = st.number_input(
                         "Amount Paid",
                         min_value=0.0,
-                        value=float(chosen_order["amount_paid"]),
+                        value=float(chosen_order["amount_paid"] or 0.0),
+                        placeholder="Enter amount paid",
                         format="%.2f",
                         key=f"amount_paid_{order_id}_{st.session_state.update_order_form}"
-                        )
+                    )
+                    payment_date = st.date_input(
+                        "Payment Date",
+                        value=date.fromisoformat(chosen_order["payment_date"])
+                        if chosen_order.get("payment_date") else None,
+                        format="MM/DD/YYYY"
+                    )
+                    payment_options = ["Cash", "Check", "Card"]
 
-                    method_option = ["Cash", "Check", "Card"]
-        
                     payment_method = st.selectbox(
                         "Payment Method",
-                        options=method_option,
-                        index=(
-                            method_option.index(chosen_order["payment_method"])
-                            if chosen_order["payment_method"] in method_option
-                            else None
-                        ),
-                        placeholder="Choose payment method"
+                        payment_options,
+                        index=payment_options.index(chosen_order["payment_method"])
+                        if chosen_order["payment_method"] in payment_options else None,
+                        placeholder="Choose a payment method"
                     )
 
                 # Initilize variables
@@ -1117,7 +1156,9 @@ elif page == "Orders":
                                 "labor_fee": labor_fee,
                                 "delivery_fee": delivery_fee,
                                 "amount_paid": amount_paid,
+                                "payment_date": payment_date.isoformat() if payment_date else None,
                                 "payment_method": payment_method
+                                
                     
                             }
                         ) 

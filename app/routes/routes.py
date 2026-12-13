@@ -145,6 +145,7 @@ def create_orders():
     labor_fee=data.get("labor_fee"),
     delivery_fee=data.get("delivery_fee"),
     amount_paid=data.get("amount_paid"),
+    payment_date=data.get("payment_date"),
     payment_method=data.get("payment_method")
 
     )
@@ -201,6 +202,7 @@ def update_orders(order_id):
         labor_fee=data.get("labor_fee"),
         delivery_fee=data.get("delivery_fee"),
         amount_paid=data.get("amount_paid"),
+        payment_date=data.get("payment_date"),
         payment_method=data.get("payment_method")
         )
 
