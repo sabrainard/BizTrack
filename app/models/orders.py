@@ -1,24 +1,26 @@
 # Formats dates for consistency
-from datetime import date 
+from datetime import date
+
 
 # Creates orders class to represent an order and manage
 # Order data validation and foramtting
 class Orders:
     # Initialize order attributes using property setters for validation and formatting
-    def __init__(self, 
-                 order_id: int = None, 
-                 customer_id: int = None,
-                 order_date: str = None, 
-                 order_status: str = "Pending", 
-                 product_name: str = None, 
-                 materials_fee: float = 0.0, 
-                 labor_fee: float = 0.0, 
-                 delivery_fee: float = 0.0, 
-                 payment_date= None,
-                 amount_paid: float = 0.0, 
-                 payment_method: str = None,):
+    def __init__(
+        self,
+        order_id: int = None,
+        customer_id: int = None,
+        order_date: str = None,
+        order_status: str = "Pending",
+        product_name: str = None,
+        materials_fee: float = 0.0,
+        labor_fee: float = 0.0,
+        delivery_fee: float = 0.0,
+        payment_date=None,
+        amount_paid: float = 0.0,
+        payment_method: str = None,
+    ):
 
-        
         self.order_id = order_id
         self.customer_id = customer_id
         self.order_date = order_date
@@ -30,7 +32,6 @@ class Orders:
         self.payment_date = payment_date
         self.amount_paid = amount_paid
         self.payment_method = payment_method
-
 
     # Getters retrieve attribute values
     # Setters control how values are validated, formatted, and assigned
@@ -71,7 +72,7 @@ class Orders:
     def materials_fee(self, value):
         if not isinstance(value, (int, float)):
             raise TypeError("Materials fee must be a numeric value.")
-        
+
         self._materials_fee = round(float(value), 2)
 
     @property
@@ -80,9 +81,9 @@ class Orders:
 
     @labor_fee.setter
     def labor_fee(self, value):
-        if not isinstance(value, (int, float)): 
+        if not isinstance(value, (int, float)):
             raise TypeError("Labor fee must be a numeric value.")
-            
+
         self._labor_fee = round(float(value), 2)
 
     @property
@@ -93,16 +94,12 @@ class Orders:
     def delivery_fee(self, value):
         if not isinstance(value, (int, float)):
             raise TypeError("Delivery fee must be a numeric value.")
-                
+
         self._delivery_fee = round(float(value), 2)
 
     @property
     def total(self):
-        return round(
-            self._materials_fee + 
-            self._labor_fee + 
-            self._delivery_fee, 2
-        )
+        return round(self._materials_fee + self._labor_fee + self._delivery_fee, 2)
 
     @property
     def amount_paid(self):
@@ -112,15 +109,9 @@ class Orders:
     def amount_paid(self, value):
         if not isinstance(value, (int, float)):
             raise TypeError("Amount paid must be a numeric value.")
-                    
+
         self._amount_paid = round(float(value), 2)
 
     @property
     def balance_due(self):
-        return round(
-            self.total -self.amount_paid)
-
-
-                    
-            
-
+        return round(self.total - self.amount_paid)

@@ -1,23 +1,25 @@
- # Regular expressions (regex) for input validation and formatting
-import re 
+# Regular expressions (regex) for input validation and formatting
+import re
+
 
 # Creates customer class to represent a customer and manage
 # Customer data validation and foramtting
 class Customer:
     # Initialize customer attributes using property setters for validation and formatting
-    def __init__(self, 
-                 customer_id: int = None, 
-                 company: str = None, 
-                 first_name: str = None, 
-                 last_name: str = None, 
-                 street_address: str = None,
-                 street_address_line_two: str = None, 
-                 city: str = None, 
-                 state: str = None, 
-                 zip_code: str = None, 
-                 phone: str = None, 
-                 email: str = None
-                 ):
+    def __init__(
+        self,
+        customer_id: int = None,
+        company: str = None,
+        first_name: str = None,
+        last_name: str = None,
+        street_address: str = None,
+        street_address_line_two: str = None,
+        city: str = None,
+        state: str = None,
+        zip_code: str = None,
+        phone: str = None,
+        email: str = None,
+    ):
 
         self._customer_id = customer_id
         self.company = company
@@ -50,7 +52,9 @@ class Customer:
     @first_name.setter
     def first_name(self, value):
         if not value or not value.strip():
-            raise ValueError("First name cannot be empty. Please enter the customer's first name.")
+            raise ValueError(
+                "First name cannot be empty. Please enter the customer's first name."
+            )
         self._first_name = value.strip().title()
 
     @property
@@ -61,7 +65,9 @@ class Customer:
     @last_name.setter
     def last_name(self, value):
         if not value or not value.strip():
-            raise ValueError("Last name cannot be empty. Please enter the customer's last name.")
+            raise ValueError(
+                "Last name cannot be empty. Please enter the customer's last name."
+            )
 
         self._last_name = value.strip().title()
 
@@ -112,7 +118,9 @@ class Customer:
     @phone.setter
     def phone(self, value):
         if not value or not value.strip():
-            raise ValueError("Phone number cannot be empty. Please enter the customer's phone number.")
+            raise ValueError(
+                "Phone number cannot be empty. Please enter the customer's phone number."
+            )
 
         # regex used to set teh required format for the phone number
         digits = re.sub(r"\D", "", str(value))
@@ -128,9 +136,11 @@ class Customer:
         return self._email
 
     @email.setter
-    def email(self,value):
+    def email(self, value):
         if not value or not value.strip():
-            raise ValueError("Email address cannot be empty. Please enter the customer's email address.")
+            raise ValueError(
+                "Email address cannot be empty. Please enter the customer's email address."
+            )
 
         value = value.strip()
         # Sets the required email format using a regex
@@ -141,4 +151,3 @@ class Customer:
             raise ValueError("Invalid email address format. Please try again.")
         else:
             self._email = value.strip().lower()
-
